@@ -1,0 +1,369 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>TaskTree - غابة التركيز</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #1b4332, #2d6a4f);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            color: #fff;
+        }
+        .top-bar {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .time-btn {
+            background-color: rgba(0,0,0,0.3);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #a8dadc;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .coins-badge {
+            background-color: #ffd700;
+            color: #333;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .message {
+            font-size: 18px;
+            text-align: center;
+            font-weight: 500;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .circle-container {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, #40916c, #2d6a4f);
+            border: 6px solid #52ab88;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            position: relative;
+            animation: pulse-glow 3s infinite alternate;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
+            100% { box-shadow: 0 15px 50px rgba(82, 171, 136, 0.4); }
+        }
+        .character {
+            font-size: 70px;
+            margin-bottom: 5px;
+            transition: 0.5s;
+        }
+        .soil {
+            width: 140px;
+            height: 14px;
+            background-color: #1b4332;
+            border-radius: 50%;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+        #timer {
+            font-size: 46px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #ffffff;
+            margin: 5px 0;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        }
+        .sound-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        .btn-sound {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-sound:hover { background: rgba(255,255,255,0.3); }
+        .btn-plant {
+            background: linear-gradient(135deg, #52ab88, #40916c);
+            color: white;
+            border: 2px solid #74c69d;
+            width: 100%;
+            max-width: 280px;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            transition: 0.2s;
+        }
+        .btn-plant:hover { transform: scale(1.02); }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        .btn-control {
+            background: rgba(0,0,0,0.25);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* نافذة اختيار الوقت */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: #1b4332;
+            padding: 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 360px;
+            text-align: center;
+            border: 2px solid #52ab88;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .time-option-btn {
+            background: #2d6a4f;
+            border: 1px solid #52ab88;
+            color: white;
+            padding: 10px;
+            margin: 5px;
+            width: 45%;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .time-option-btn:hover { background: #40916c; }
+        .close-modal {
+            background: #e76f51;
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div></div> <!-- فراغ لتوسيط الـ بادج -->
+        <div class="coins-badge" id="coinsDisplay">🪙 0</div>
+        <button class="time-btn" id="timeDisplayBtn" onclick="openTimeModal()">⏳ 10 دقائق</button>
+    </div>
+
+    <div class="message" id="statusMsg">اختر وقت التركيز وازرع شجرتك 🌱</div>
+
+    <div class="circle-container">
+        <div class="character" id="treeIcon">🌰</div>
+        <div class="soil"></div>
+    </div>
+
+    <div id="timer">10:00</div>
+
+    <div class="sound-bar">
+        <button class="btn-sound" onclick="toggleRain()">🌧️ صوت المطر</button>
+        <button class="btn-sound" onclick="stopSound()">🔇 إيقاف الصوت</button>
+    </div>
+
+    <div class="controls">
+        <button class="btn-control" onclick="pauseTimer()">إيقاف مؤقت</button>
+        <button class="btn-control" onclick="resetTimer()">إلغاء</button>
+    </div>
+
+    <button class="btn-plant" id="mainButton" onclick="startTimer()">إزرع 🌱</button>
+
+    <!-- نافذة اختيار الوقت -->
+    <div id="timeModal" class="modal">
+        <div class="modal-content">
+            <h3>⏰ اختر وقت التركيز</h3>
+            <div id="timeGrid" style="display: flex; flex-wrap: wrap; justify-content: space-around;"></div>
+            <button class="close-modal" onclick="closeTimeModal()">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        let coins = parseInt(localStorage.getItem('tasktree_coins')) || 0;
+        document.getElementById('coinsDisplay').innerText = "🪙 " + coins;
+
+        let totalTime = 600; // 10 دقائق افتراضي
+        let timeLeft = totalTime;
+        let timerId = null;
+        let isRunning = false;
+        
+        let audioCtx = null;
+        let rainNode = null;
+        let isRainPlaying = false;
+
+        const timeGrid = document.getElementById('timeGrid');
+        for (let m = 10; m <= 180; m += 5) {
+            let btn = document.createElement('button');
+            btn.className = 'time-option-btn';
+            btn.innerText = m + " دقيقة";
+            btn.onclick = function() {
+                selectSpecificTime(m * 60, m + " دقائق");
+            };
+            timeGrid.appendChild(btn);
+        }
+
+        function openTimeModal() {
+            if (isRunning) {
+                alert("لا يمكنك تغيير الوقت أثناء الزراعة!");
+                return;
+            }
+            document.getElementById('timeModal').style.display = 'flex';
+        }
+
+        function closeTimeModal() {
+            document.getElementById('timeModal').style.display = 'none';
+        }
+
+        function selectSpecificTime(seconds, text) {
+            totalTime = seconds;
+            timeLeft = totalTime;
+            document.getElementById('timeDisplayBtn').innerText = "⏳ " + text;
+            updateDisplay();
+            closeTimeModal();
+        }
+
+        function toggleRain() {
+            if (!isRainPlaying) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    let bufferSize = 2 * audioCtx.sampleRate,
+                        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate),
+                        output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = Math.random() * 2 - 1;
+                    }
+                    rainNode = audioCtx.createBufferSource();
+                    rainNode.buffer = noiseBuffer;
+                    rainNode.loop = true;
+                    let filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 800;
+                    rainNode.connect(filter);
+                    filter.connect(audioCtx.destination);
+                    rainNode.start();
+                    isRainPlaying = true;
+                } catch(e) {
+                    alert("متصفحك لا يدعم تشغيل الصوت.");
+                }
+            } else {
+                stopSound();
+            }
+        }
+
+        function stopSound() {
+            if (rainNode) {
+                rainNode.stop();
+                rainNode.disconnect();
+                isRainPlaying = false;
+            }
+        }
+
+        function updateDisplay() {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            document.getElementById('timer').innerText = 
+                (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+            
+            let progress = 1 - (timeLeft / totalTime);
+            let tree = document.getElementById('treeIcon');
+            
+            if (progress < 0.15) tree.innerText = "🌰";
+            else if (progress < 0.35) tree.innerText = "🌱";
+            else if (progress < 0.55) tree.innerText = "🌷";
+            else if (progress < 0.75) tree.innerText = "🌿";
+            else if (progress < 0.95) tree.innerText = "🌲";
+            else if (progress < 1.0) tree.innerText = "🌴";
+            else tree.innerText = "🌳👑";
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            document.getElementById('statusMsg').innerText = "عاش يا بطل، كمل تركيز ولم يتبقى الكثير..";
+            document.getElementById('mainButton').innerText = "جاري الإنبات...";
+            document.getElementById('mainButton').style.opacity = "0.7";
+
+            timerId = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    clearInterval(timerId);
+                    isRunning = false;
+                    
+                    let sessionMins = Math.floor(totalTime / 60);
+                    coins += sessionMins * 2;
+                    localStorage.setItem('tasktree_coins', coins);
+                    document.getElementById('coinsDisplay').innerText = "🪙 " + coins;
+                    
+                    alert("بطل والله! زرعت شجرتك بنجاح وكسبت " + (sessionMins * 2) + " عملة 🌳🎉");
+                    resetTimer();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!isRunning) return;
+            clearInterval(timerId);
+            isRunning = false;
+            document.getElementById('mainButton').innerText = "استئناف الزراعة";
+            document.getElementById('mainButton').style.opacity = "1";
+        }
+
+        function resetTimer() {
+            clearInterval(timerId);
+            isRunning = false;
+            timeLeft = totalTime;
+            updateDisplay();
+            document.getElementById('statusMsg').innerText = "اختر وقت التركيز وازرع شجرتك 🌱";
+            document.getElementById('mainButton').innerText = "إزرع 🌱";
+            document.getElementById('mainButton').style.opacity = "1";
+        }
+
+        updateDisplay();
+    </script>
+
+</body>
+</html>
